@@ -8,7 +8,8 @@ edition = "2018"
 arrayvec = "0.7.1"
 log = "0.4.14"
 memchr = "2.4.0"
-nom = "6.0"
+# STEP uses recognize_float and Rust's f64 parser. Keep nom's optional lexical backend off.
+nom = { version = "6.0", default-features = false, features = ["std"] }
 rayon = {version = "1.5", optional = true }
 
 [features]

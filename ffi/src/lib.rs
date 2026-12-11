@@ -186,6 +186,26 @@ mod tests {
     }
 
     #[test]
+    fn step_coordinates_accept_finite_numbers_only() {
+        use step::ap214::Entity;
+
+        for (token, valid) in [
+            ("-1.25E+2", true),
+            ("1.E-007", true),
+            ("0.", true),
+            ("1E9999", false),
+            ("NaN", false),
+            ("1.E+", false),
+            ("-Inf", false),
+        ] {
+            let input = format!("DATA;#1=CARTESIAN_POINT('',({},2.,3.));ENDSEC;", token);
+            let file = StepFile::parse(input.as_bytes()).unwrap();
+            let parsed = matches!(file.0.get(&1), Some(Entity::CartesianPoint(_)));
+            assert_eq!(parsed, valid, "{token}");
+        }
+    }
+
+    #[test]
     fn reports_an_unreadable_file() {
         let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("nonexistent-test-file.step");
         let path = CString::new(path.to_str().unwrap()).unwrap();
